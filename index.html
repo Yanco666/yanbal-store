@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yanbal — Belleza que Transforma</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <span>Envíos a todo Ecuador</span>
+    <span>Atención: Lun–Sáb 9:00–18:00</span>
+  </div>
+
+  <div class="top-header">
+    <div class="header-left">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="buscador" placeholder="Buscar productos...">
+      </div>
+    </div>
+
+    <div class="logo" onclick="mostrarInicio()">
+      <span class="logo-text">YANBAL</span>
+      <span class="logo-sub">ECUADOR</span>
+    </div>
+
+    <div class="header-right">
+      <button class="btn-carrito" onclick="toggleCarrito()">
+        <span class="carrito-icon">🛒</span>
+        <span class="carrito-badge" id="carritoBadge">0</span>
+      </button>
+      <button class="btn-usuario" id="btnUsuario" onclick="toggleMenuUsuario()">
+        <span>👤</span>
+        <span id="userStatus">Mi cuenta</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="menu">
+    <div class="menu-item" onclick="mostrarInicio()">Inicio</div>
+    <div class="menu-item" onclick="mostrarCategoria('solar')">Protección Solar</div>
+    <div class="menu-item" onclick="mostrarCategoria('facial')">Tratamiento Facial</div>
+    <div class="menu-item" onclick="mostrarCategoria('cuidado')">Cuidado Personal</div>
+    <div class="menu-item" onclick="mostrarCategoria('maquillaje')">Maquillaje</div>
+    <div class="menu-item" onclick="mostrarCategoria('perfumes')">Perfumes</div>
+    <div class="menu-item" onclick="mostrarCategoria('joyeria')">Joyería</div>
+    <div class="menu-item" onclick="mostrarQuienesSomos()">Quiénes Somos</div>
+    <div class="menu-item" id="btnAdminPanel" style="display:none;" onclick="mostrarAdminPanel()">👑 Admin</div>
+  </nav>
+</header>
+
+<!-- PANEL DE USUARIO -->
+<div id="userOverlay" class="user-overlay" style="display:none;">
+  <div class="user-modal">
+    <div class="user-header">
+      <h3 id="modalTitle">🔐 Mi Cuenta</h3>
+      <button class="close-user" onclick="toggleMenuUsuario()">✕</button>
+    </div>
+    <div class="user-body">
+      <div id="loginForm">
+        <input type="email" id="loginEmail" placeholder="correo@ejemplo.com" required>
+        <input type="password" id="loginPass" placeholder="Contraseña">
+        <button onclick="iniciarSesion()">Iniciar Sesión</button>
+        <p class="user-link" onclick="mostrarRegistro()">¿No tienes cuenta? Regístrate</p>
+        <p class="user-link" onclick="mostrarRecuperar()">¿Olvidaste tu contraseña?</p>
+      </div>
+
+      <div id="registroForm" style="display:none;">
+        <input type="text" id="regNombre" placeholder="Nombre completo" required>
+        <input type="email" id="regEmail" placeholder="correo@ejemplo.com" required>
+        <input type="tel" id="regTelefono" placeholder="Teléfono (opcional)">
+        <input type="password" id="regPass" placeholder="Contraseña (mínimo 6 caracteres)" required>
+        <input type="password" id="regPassConfirm" placeholder="Confirmar contraseña" required>
+        <button onclick="registrarUsuario()">Registrarse</button>
+        <p class="user-link" onclick="mostrarLogin()">¿Ya tienes cuenta? Inicia Sesión</p>
+      </div>
+
+      <div id="recuperarForm" style="display:none;">
+        <input type="email" id="recEmail" placeholder="correo@ejemplo.com" required>
+        <button onclick="recuperarPassword()">Enviar enlace de recuperación</button>
+        <p class="user-link" onclick="mostrarLogin()">Volver al inicio de sesión</p>
+      </div>
+
+      <div id="userInfo" style="display:none;">
+        <div class="user-avatar">👤</div>
+        <p><strong id="userNombre"></strong></p>
+        <p id="userEmail" class="user-email"></p>
+        <button onclick="verMisPedidos()">📦 Mis pedidos</button>
+        <button onclick="cerrarSesion()">🚪 Cerrar sesión</button>
+      </div>
+
+      <p id="userError" class="user-error"></p>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL DE ADMINISTRACIÓN -->
+<div id="adminOverlay" class="admin-overlay" style="display:none;">
+  <div class="admin-modal admin-modal-large">
+    <div class="admin-header">
+      <h3>🛠️ Panel de Administración</h3>
+      <button class="close-admin" onclick="cerrarAdminPanel()">✕</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="mostrarTabAdmin('productos')">📦 Productos</button>
+        <button class="tab-btn" onclick="mostrarTabAdmin('nuevo')">➕ Agregar</button>
+        <button class="tab-btn" onclick="mostrarTabAdmin('imagenes')">🖼️ Subir imágenes</button>
+        <button class="tab-btn" onclick="mostrarTabAdmin('usuarios')">👥 Usuarios</button>
+        <button class="tab-btn" onclick="cerrarAdminYlogout()">🚪 Salir</button>
+      </div>
+      
+      <!-- Tabla de productos -->
+      <div id="tabProductos" class="tab-content">
+        <div class="admin-search">
+          <input type="text" id="adminSearch" placeholder="Buscar producto...">
+        </div>
+        <div class="tabla-productos" id="tablaProductos"></div>
+      </div>
+      
+      <!-- Formulario nuevo producto -->
+      <div id="tabNuevo" class="tab-content" style="display:none;">
+        <h4 id="formTitle">Agregar nuevo producto</h4>
+        <form id="formProducto" onsubmit="return false;">
+          <input type="text" id="prodNombre" placeholder="Nombre" required>
+          <input type="number" id="prodPrecio" placeholder="Precio oferta" step="0.01" required>
+          <input type="number" id="prodPrecioNormal" placeholder="Precio normal" step="0.01">
+          <input type="text" id="prodDescuento" placeholder="Descuento (ej: 50%)">
+          <select id="prodCategoria">
+            <option value="perfumes">Perfumes</option>
+            <option value="facial">Tratamiento Facial</option>
+            <option value="maquillaje">Maquillaje</option>
+            <option value="cuidado">Cuidado Personal</option>
+            <option value="solar">Protección Solar</option>
+            <option value="joyeria">Joyería</option>
+          </select>
+          
+          <div class="image-upload-area">
+            <label>Imagen del producto:</label>
+            <div class="image-preview" id="imagePreview">
+              <img id="previewImg" src="" style="display:none;">
+              <div class="preview-placeholder">🖼️ Sin imagen</div>
+            </div>
+            <input type="file" id="prodImagenFile" accept="image/*" onchange="previewImagen(event)">
+            <input type="hidden" id="prodImagen" value="">
+            <input type="hidden" id="prodImagenTemp" value="">
+            <button type="button" class="btn-upload" onclick="subirImagenProducto()">📤 Subir imagen</button>
+          </div>
+          
+          <input type="text" id="prodEmoji" placeholder="Emoji (ej: 🌸)">
+          <textarea id="prodDescripcion" placeholder="Descripción" rows="3"></textarea>
+          <input type="text" id="prodCodigo" placeholder="Código (ej: COD. 200)">
+          <div class="form-buttons">
+            <button type="button" onclick="guardarProducto()">💾 Guardar</button>
+            <button type="button" onclick="cancelarEdicion()">❌ Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Galería de imágenes -->
+      <div id="tabImagenes" class="tab-content" style="display:none;">
+        <h4>📸 Imágenes subidas</h4>
+        <div class="image-upload-section">
+          <input type="file" id="uploadGeneral" accept="image/*">
+          <button onclick="subirImagenGeneral()">Subir imagen</button>
+          <div id="galeriaImagenes" class="galeria-imagenes"></div>
+        </div>
+      </div>
+
+      <!-- Tabla de usuarios -->
+      <div id="tabUsuarios" class="tab-content" style="display:none;">
+        <div class="tabla-productos">
+          <table id="tablaUsuarios">
+            <thead>
+              <tr><th>Usuario</th><th>Email</th><th>Teléfono</th><th>Fecha</th><th>Acciones</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDER CON IMÁGENES -->
+<section id="inicio" class="slider">
+  <div class="slide active">
+    <img src="https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?w=1920&h=600&fit=crop" alt="Perfumes de lujo" class="slide-img">
+    <div class="slide-overlay"></div>
+    <div class="slide-content">
+      <p class="slide-tag">Nueva colección</p>
+      <h2>Perfumes de <br>Alta Gama</h2>
+      <p class="slide-desc">Fragancias exclusivas que te definen</p>
+      <button onclick="mostrarCategoria('perfumes')">Explorar ahora</button>
+    </div>
+  </div>
+  <div class="slide">
+    <img src="https://images.pexels.com/photos/4041393/pexels-photo-4041393.jpeg?w=1920&h=600&fit=crop" alt="Maquillaje profesional" class="slide-img">
+    <div class="slide-overlay"></div>
+    <div class="slide-content">
+      <p class="slide-tag">Más vendido</p>
+      <h2>Maquillaje <br>Profesional</h2>
+      <p class="slide-desc">Colores que duran todo el día</p>
+      <button onclick="mostrarCategoria('maquillaje')">Ver productos</button>
+    </div>
+  </div>
+  <div class="slide">
+    <img src="https://images.pexels.com/photos/3757954/pexels-photo-3757954.jpeg?w=1920&h=600&fit=crop" alt="Tratamiento facial" class="slide-img">
+    <div class="slide-overlay"></div>
+    <div class="slide-content">
+      <p class="slide-tag">Cuidado experto</p>
+      <h2>Tratamiento <br>Facial Premium</h2>
+      <p class="slide-desc">Resultados visibles desde la primera semana</p>
+      <button onclick="mostrarCategoria('facial')">Descubrir</button>
+    </div>
+  </div>
+  <button class="prev" onclick="cambiarSlide(-1)">&#10094;</button>
+  <button class="next" onclick="cambiarSlide(1)">&#10095;</button>
+  <div class="slide-dots" id="slideDots"></div>
+</section>
+
+<!-- CATEGORÍAS RÁPIDAS -->
+<section id="categoriasRapidas" class="categorias-rapidas">
+  <div class="cat-chip" onclick="mostrarCategoria('perfumes')">✨ Perfumes</div>
+  <div class="cat-chip" onclick="mostrarCategoria('facial')">💧 Facial</div>
+  <div class="cat-chip" onclick="mostrarCategoria('maquillaje')">💄 Maquillaje</div>
+  <div class="cat-chip" onclick="mostrarCategoria('cuidado')">🌿 Cuidado</div>
+  <div class="cat-chip" onclick="mostrarCategoria('solar')">☀️ Solar</div>
+</section>
+
+<div id="seccionTitulo" class="seccion-titulo" style="display:none;">
+  <h2 id="tituloCategoria"></h2>
+  <div class="titulo-linea"></div>
+</div>
+
+<div id="sinResultados" class="sin-resultados" style="display:none;">
+  <p>🔍</p>
+  <p>No encontramos productos con ese nombre.</p>
+  <button onclick="mostrarInicio()">Ver todos los productos</button>
+</div>
+
+<main id="productos"></main>
+
+<!-- SECCIÓN QUIÉNES SOMOS -->
+<section id="quienesSomos" class="quienes-somos" style="display:none;">
+  <div class="quienes-container">
+    <h2>Quiénes Somos</h2>
+    <div class="quienes-linea"></div>
+    <div class="quienes-content">
+      <div class="quienes-texto">
+        <h3>Yanbal Ecuador</h3>
+        <p>Somos una empresa comprometida con la belleza y el bienestar de las mujeres ecuatorianas. Desde hace más de 50 años, llevamos productos de alta calidad que realzan la belleza natural y empoderan a miles de consultoras independientes en todo el país.</p>
+        <p>Nuestra misión es inspirar y transformar vidas a través de la belleza, ofreciendo productos innovadores con ingredientes de primera calidad y un servicio cercano y personalizado.</p>
+        <p>Creemos en la belleza auténtica, la que nace de sentirse bien con una misma. Por eso, cada producto Yanbal está diseñado para cuidar tu piel, realzar tu estilo y hacerte sentir única.</p>
+        <div class="quienes-valores">
+          <div class="valor">
+            <span>✨</span>
+            <h4>Calidad</h4>
+            <p>Productos con los mejores ingredientes</p>
+          </div>
+          <div class="valor">
+            <span>💖</span>
+            <h4>Empoderamiento</h4>
+            <p>Miles de mujeres emprendedoras</p>
+          </div>
+          <div class="valor">
+            <span>🌿</span>
+            <h4>Sostenibilidad</h4>
+            <p>Compromiso con el medio ambiente</p>
+          </div>
+        </div>
+      </div>
+      <div class="quienes-imagen">
+        <div class="imagen-tarjeta">
+          <img src="https://images.pexels.com/photos/4041392/pexels-photo-4041392.jpeg?w=500&h=500&fit=crop" alt="Yanbal Belleza" class="tarjeta-imagen">
+          <div class="tarjeta-texto">
+            <h4>Belleza que Transforma</h4>
+            <p>Más de 50 años inspirando confianza y bienestar</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-col">
+      <h4>YANBAL</h4>
+      <p>Belleza que transforma vidas</p>
+      <div class="footer-social">
+        <a href="https://www.facebook.com/share/1B4VWZdowa/" target="_blank" class="social-link">📘 Facebook</a>
+        <a href="https://www.instagram.com/starlanbuele363?igsh=OGM4MGZ0bm9iYjhi" target="_blank" class="social-link">📸 Instagram</a>
+        <a href="https://wa.me/593959792293" target="_blank" class="social-link">📱 WhatsApp</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <p>📞 +593 95 979 2293</p>
+      <p>✉️ starlan_buele.84@hotmail.com</p>
+      <p>📍 LOJA - CELICA - ECUADOR</p>
+    </div>
+    <div class="footer-col">
+      <h4>Horarios</h4>
+      <p>Lunes a Viernes: 9:00 - 18:00</p>
+      <p>Sábados: 9:00 - 13:00</p>
+      <p>Domingos: Cerrado</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Yanbal Ecuador - Todos los derechos reservados</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast"><span id="toastMsg"></span></div>
+
+<div id="carritoPanel" class="carrito">
+  <div class="carrito-header">
+    <h3>Tu carrito</h3>
+    <button class="cerrar-carrito" onclick="toggleCarrito()">✕</button>
+  </div>
+  <div id="listaCarrito" class="lista-carrito"></div>
+  <div class="carrito-footer">
+    <div class="carrito-total"><span>Total</span><span id="total">$0</span></div>
+    <button class="btn-checkout" onclick="enviarPedido()">💬 Finalizar por WhatsApp</button>
+    <p class="carrito-nota">Serás redirigido a WhatsApp</p>
+  </div>
+</div>
+
+<div id="overlay" class="overlay" onclick="toggleCarrito()"></div>
+<a href="https://wa.me/593959792293" class="whatsapp" target="_blank">💬</a>
+<button id="topBtn" title="Volver arriba">↑</button>
+
+<script src="script.js"></script>
+</body>
+</html>
